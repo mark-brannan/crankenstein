@@ -22,6 +22,16 @@ jobs:
       contents: read
     uses: mark-brannan/.github/.github/workflows/nonempty-diff.yml@main
 
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm test
+
   # The title is the squash commit's subject.
   pr-title:
     permissions:
@@ -45,7 +55,7 @@ jobs:
     uses: mark-brannan/.github/.github/workflows/duplication.yml@main
 
   ci-gate:
-    needs: [nonempty, pr-title]
+    needs: [nonempty, pr-title, test]
     if: always()
     permissions: {}
     uses: mark-brannan/.github/.github/workflows/ci-gate.yml@main

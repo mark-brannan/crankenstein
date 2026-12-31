@@ -1,0 +1,6 @@
+body { max-width: 1000px; margin: 12px auto; padding: 0 12px; background: #fff; color: #222; font: 14px/1.5 system-ui, sans-serif; }
+#main { display: block; width: 100%; }
+#note, figcaption { color: #666; font-size: 13px; margin: 4px 0; min-height: 1.5em; }
+#ink { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; }
+figure { margin: 0; }
+#ink canvas { display: block; border: 1px solid #999; }
