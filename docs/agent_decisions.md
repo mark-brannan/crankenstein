@@ -6,3 +6,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261231t072334z
 - crankenstein pr-title takes area: summary, as the repo has no release-please Undo: set conventional back to its default in .github/workflows/ci.yml ([#2](https://github.com/mark-brannan/crankenstein/pull/2))
+
+### 20261231t072339z
+- crankenstein gate is nonempty and pr-title only; no code to test Undo: add jobs to ci-gate needs ([#2](https://github.com/mark-brannan/crankenstein/pull/2))
