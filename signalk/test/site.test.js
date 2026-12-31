@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
@@ -9,9 +9,11 @@ import { Starter } from '../../dev/starter.js'
 import { Tracker } from '../public/attempt.js'
 
 test('the site has every file its pages load, and the pretend server comes before the live page', (t) => {
-  const out = mkdtempSync(join(tmpdir(), 'crankenstein-site-'))
-  t.after(() => rmSync(out, { recursive: true }))
+  const home = mkdtempSync(join(tmpdir(), 'crankenstein-site-'))
+  t.after(() => rmSync(home, { recursive: true }))
+  const out = join(home, 'site')
   buildSite(out)
+  buildSite(out) // over its own earlier build
   assert.doesNotMatch(readFileSync(join(out, 'index.html'), 'utf8'), /\{\{|undefined/)
 
   const page = join(out, 'signalk/public/index.html')
@@ -25,6 +27,14 @@ test('the site has every file its pages load, and the pretend server comes befor
     for (const [, path] of readFileSync(file, 'utf8').matchAll(/^import .* from '([^']+)'/gm)) load(join(dirname(file), path))
   }
   scripts.forEach(load)
+})
+
+test('building over a folder that is not a built site leaves it alone', (t) => {
+  const home = mkdtempSync(join(tmpdir(), 'crankenstein-site-'))
+  t.after(() => rmSync(home, { recursive: true }))
+  writeFileSync(join(home, 'keep'), 'x')
+  assert.throws(() => buildSite(home), /not a built site/)
+  assert.ok(existsSync(join(home, 'keep')))
 })
 
 test('three tries reach the tracker as three starts', () => {
