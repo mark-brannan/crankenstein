@@ -17,4 +17,8 @@ It is being designed for a Signal K server on a sailboat with a diesel engine.
 
 ## Status
 
-Design only. Nothing is published, and no licence has been chosen yet.
+Design only. Nothing is published.
+
+## Licence
+
+[AGPL-3.0](LICENSE).

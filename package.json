@@ -24,5 +24,6 @@
   "homepage": "https://github.com/mark-brannan/crankenstein#readme",
   "workspaces": [
     "signalk"
-  ]
+  ],
+  "license": "AGPL-3.0"
 }

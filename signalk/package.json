@@ -13,5 +13,6 @@
   ],
   "signalk": {
     "displayName": "Crankenstein"
-  }
+  },
+  "license": "AGPL-3.0"
 }
