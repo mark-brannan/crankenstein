@@ -1,0 +1,17 @@
+{
+  "name": "signalk-crankenstein",
+  "version": "0.0.0",
+  "description": "Signal K server plugin that records every engine start and reads the start battery from it",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mark-brannan/crankenstein.git",
+    "directory": "signalk"
+  },
+  "type": "module",
+  "keywords": [
+    "signalk-node-server-plugin"
+  ],
+  "signalk": {
+    "displayName": "Crankenstein"
+  }
+}

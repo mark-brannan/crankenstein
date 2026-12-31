@@ -1,0 +1,28 @@
+{
+  "name": "crankenstein",
+  "version": "0.0.0",
+  "description": "Records every engine start and reads the start battery from it",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "battery",
+    "cranking",
+    "marine",
+    "signalk"
+  ],
+  "author": "Mark Brannan",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mark-brannan/crankenstein.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mark-brannan/crankenstein/issues"
+  },
+  "homepage": "https://github.com/mark-brannan/crankenstein#readme",
+  "workspaces": [
+    "signalk"
+  ]
+}
