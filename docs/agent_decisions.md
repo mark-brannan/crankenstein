@@ -1,0 +1,8 @@
+# Agent decisions
+
+Append-only. Each entry is a call an agent made in pencil: a default it took
+under the one-way-door test, with its undo. Written by `agent-decision`; the
+heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
+
+### 20261231t072334z
+- crankenstein pr-title takes area: summary, as the repo has no release-please Undo: set conventional back to its default in .github/workflows/ci.yml ([#2](https://github.com/mark-brannan/crankenstein/pull/2))
