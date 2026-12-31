@@ -33,3 +33,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261231t171251z
 - The requested spec starts a specs/ folder, with a one-line pointer in AGENTS.md Undo: move specs/live-page.md and drop the AGENTS.md pointer ([#4](https://github.com/mark-brannan/crankenstein/pull/4))
+
+### 20261231t225919z
+- coverage counts dev/ along with signalk/ and core/; c8 pinned at 12.0.0 as portolani ([#7](https://github.com/mark-brannan/crankenstein/pull/7))
