@@ -19,7 +19,7 @@ It is being designed for a Signal K server on a sailboat with a diesel engine.
 
 ## Status
 
-The live page draws a start as it happens: current above voltage, the last
+The live page draws a start as it happens: voltage above current, the last
 unsuccessful try dashed behind it, and bars for this instant. Nothing is recorded
 yet, and nothing is published.
 

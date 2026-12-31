@@ -48,13 +48,14 @@ export function draw(g, w, h, f, tracker, settings, { ink = false, usual = null 
   const barEnd = barX + barW
   const x1 = barX - Math.round(f * 0.8)
   const H = h - head - pad * 2 - (small ? 0 : Math.round(f * 0.8))
-  const h1 = Math.round(H * 0.42)
-  const yb = head + h1 + pad
-  const floor = yb + H - h1
+  const ha = Math.round(H * 0.42) // voltage above current, as on the icon: specs/live-page.md
+  const vFloor = head + H - ha
+  const aCeil = vFloor + pad
+  const floor = aCeil + ha
   const [aTop, aLow, vTop, vLow] = [-fullScaleCurrent * 1.07, fullScaleCurrent * 0.11, 15, 6.5]
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n))
-  const ya = (a) => head + ((clamp(a, aTop, aLow) - aTop) / (aLow - aTop)) * h1
-  const yv = (v) => floor - ((clamp(v, vLow, vTop) - vLow) / (vTop - vLow)) * (floor - yb)
+  const ya = (a) => aCeil + ((clamp(a, aTop, aLow) - aTop) / (aLow - aTop)) * ha
+  const yv = (v) => vFloor - ((clamp(v, vLow, vTop) - vLow) / (vTop - vLow)) * (vFloor - head)
   const box = (x, y, x2, y2, fill) => {
     if (!fill) return
     g.fillStyle = fill
@@ -90,7 +91,7 @@ export function draw(g, w, h, f, tracker, settings, { ink = false, usual = null 
   box(x0, yv(vTop), barEnd, yv(goalVoltage), goal)
   const past = scale.inWindow(INRUSH)
   box(past, yv(alertVoltage), barEnd, yv(warnVoltage), alertFill)
-  box(past, yv(warnVoltage), barEnd, floor, warnFill)
+  box(past, yv(warnVoltage), barEnd, vFloor, warnFill)
 
   const amps = Math.round(fullScaleCurrent)
   for (const [a, label] of [[-amps, `\u2212${amps} A`], [-amps / 2, `\u2212${amps / 2}`], [0, '0']]) {
@@ -154,7 +155,7 @@ export function draw(g, w, h, f, tracker, settings, { ink = false, usual = null 
       const [y, zero] = [ya(now.a), ya(0)]
       box(barX, Math.min(y, zero), barEnd, Math.max(y, zero, Math.min(y, zero) + 1), C.current)
     }
-    box(barX, yv(now.v), barEnd, floor, [C.voltage, C.alert, C.warn][level])
+    box(barX, yv(now.v), barEnd, vFloor, [C.voltage, C.alert, C.warn][level])
   }
   const mark = (attempt, dash) => {
     if (!attempt || attempt.lowest === null) return
