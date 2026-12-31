@@ -28,7 +28,11 @@
   "license": "AGPL-3.0",
   "scripts": {
     "test": "npm test --workspaces",
+    "coverage": "c8 --all --reporter=text-summary --reporter=cobertura --include=\"core/**\" --include=\"dev/**\" --include=\"signalk/**\" npm test",
     "play": "node dev/play.js",
     "site": "node dev/build-site.js"
+  },
+  "devDependencies": {
+    "c8": "12.0.0"
   }
 }
