@@ -1,0 +1,5 @@
+# The Mergify automation is shared: mark-brannan/.github/.mergify.yml brings a
+# pull request up to date with main as the queue merges it, merges dependabot
+# once the gate is green, and offers the queue on request. Override a setting
+# by restating it here.
+extends: .github

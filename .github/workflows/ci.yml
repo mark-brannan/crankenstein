@@ -1,0 +1,53 @@
+name: CI
+
+# Every gating job fans into `ci-gate`, so the merge queue waits on one
+# context: `ci-gate / gate`. Add a job here, then add it to the gate's `needs`.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  nonempty:
+    permissions:
+      contents: read
+    uses: mark-brannan/.github/.github/workflows/nonempty-diff.yml@main
+
+  # The title is the squash commit's subject.
+  pr-title:
+    permissions:
+      pull-requests: read
+    uses: mark-brannan/.github/.github/workflows/pr-title.yml@main
+    with:
+      conventional: false
+
+  # Measurements, posted as pull request comments. They never block, so they
+  # stay out of ci-gate's needs.
+  complexity:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: mark-brannan/.github/.github/workflows/complexity.yml@main
+
+  duplication:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: mark-brannan/.github/.github/workflows/duplication.yml@main
+
+  ci-gate:
+    needs: [nonempty, pr-title]
+    if: always()
+    permissions: {}
+    uses: mark-brannan/.github/.github/workflows/ci-gate.yml@main
+    with:
+      results: ${{ toJSON(needs) }}
