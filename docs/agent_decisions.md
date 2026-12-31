@@ -24,3 +24,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261231t135636z
 - The resting voltage is not learned above 13 V, as a 12 V lead battery rests no higher Undo: change FULL in signalk/public/attempt.js ([#3](https://github.com/mark-brannan/crankenstein/pull/3#discussion_r5109641171)) ([#3](https://github.com/mark-brannan/crankenstein/pull/3))
+
+### 20261231t140323z
+- Only the demo shows the made-up usual range; a real server shows none until starts are recorded Undo: serve a range from the plugin instead of the page address ([#3](https://github.com/mark-brannan/crankenstein/pull/3#discussion_r5109643631)) ([#3](https://github.com/mark-brannan/crankenstein/pull/3))
