@@ -8,5 +8,5 @@
 <path d="M6 16H15V19A4.5 4.5 0 0 1 6 19ZM17 16H26V19A4.5 4.5 0 0 1 17 19Z" fill="#fff"/>
 <circle cx="12" cy="19" r="3" fill="#e3221c"/><circle cx="23" cy="19" r="3" fill="#10204f"/>
 <path d="M5 14H27V16H5Z" fill="#17653a"/>
-<path d="M8 27L10 24.5L13 27L16 25.5L19 27L22 25.5L24 27" fill="none" stroke="#10182b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6.8 27.6L8.4 24C9 26 10 26.6 11.4 26.6S13.4 25.2 14.8 25.2S16.6 26.6 18 26.6S19.5 25.4 20.5 25.4S21.4 27.4 21.9 28.4C22.4 27.2 23.4 26.8 25.2 26.7" fill="none" stroke="#10182b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
