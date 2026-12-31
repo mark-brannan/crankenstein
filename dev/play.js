@@ -75,7 +75,8 @@ server.on('exit', (code) => {
 })
 
 async function connect() {
-  for (let i = 0; i < 240; i++) {
+  // No time limit: a first run downloads the server. If it dies, the exit handler above ends this.
+  for (;;) {
     const open = await new Promise((done) => {
       const socket = new WebSocket(`ws://127.0.0.1:${serverPort}/signalk/v1/stream?subscribe=none`)
       socket.onopen = () => done(socket)
@@ -84,11 +85,10 @@ async function connect() {
     if (open) return open
     await new Promise((done) => setTimeout(done, 250))
   }
-  console.error(`The Signal K server did not start in a minute.\n${log}`)
-  return quit(1)
 }
 
 const seconds = () => performance.now() / 1000
+console.log(`Starting the Signal K server${checkout ? '' : '; the first run downloads it, which can take minutes'}.`)
 const socket = await connect()
 const starter = new Starter()
 let replay = null

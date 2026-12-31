@@ -69,3 +69,37 @@ test('late and repeated samples are ignored', () => {
   tracker.sample(0.5, 3, -5)
   assert.equal(tracker.now.v, 12.7)
 })
+
+test('from voltage alone, a try after the engine has run still ends', () => {
+  const starter = new Starter()
+  const tracker = new Tracker()
+  let k = 0
+  const run = (seconds) => {
+    for (const end = k + seconds * 100; k < end; k++) tracker.sample(k / 100, starter.at(k / 100)[1])
+  }
+  const attempt = (catches, tail) => {
+    starter.press(k / 100, catches)
+    run(3)
+    starter.release(k / 100)
+    run(tail)
+    return tracker.attempt
+  }
+  run(2)
+  const caught = attempt(true, 60)
+  assert.equal(caught.running, true)
+  const failed = attempt(false, 7)
+  assert.notEqual(failed, caught)
+  assert.ok(Math.abs(failed.end - 3) < 0.3, `cranking ended at ${failed.end}`)
+})
+
+for (const hz of [100, 1]) {
+  test(`from voltage alone at ${hz} a second, stopping the engine is not a start`, () => {
+    const tracker = new Tracker()
+    // The page is opened with the engine running; it stops at 60 s, and the voltage falls over 3 s.
+    for (let k = 0; k < 120 * hz; k++) {
+      const t = k / hz
+      tracker.sample(t, Math.max(12.6, Math.min(14.2, 14.2 - (t - 60) * 0.55)))
+    }
+    assert.equal(tracker.attempt, null)
+  })
+}

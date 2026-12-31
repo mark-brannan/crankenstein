@@ -4,10 +4,12 @@
 export const INRUSH = 0.14 // seconds; the limits for cranking count after it
 const LEAD = 0.05 // seconds kept from before the start, so its edge is drawn
 const DRAWS = -80 // A: the starter is turning
-const RELEASED = -60 // A: it no longer is
+export const RELEASED = -60 // A: it no longer is
 const DROP = 1 // V below rest: the starter is turning, when there is no current
 const RECOVERED = 0.6 // V below rest: it no longer is, when there is no current
 const SETTLE = 0.2 // seconds recovered in a row, longer than one compression
+const FULL = 13 // V: a 12 V lead battery rests no higher; above it, something is charging it
+const SETTLING = 0.5 // seconds, the time constant of the resting voltage's average
 const CHARGING = 0.3 // V above rest: the alternator is at work, so the engine runs
 const CHARGE_HOLD = 0.3 // seconds of charging in a row
 const TRIP = 0.05 // seconds in a row under a limit before the word shows
@@ -30,6 +32,7 @@ export class Tracker {
 
   sample(t, v, a = null) {
     if (this.now && t <= this.now.t) return
+    const gap = this.now ? t - this.now.t : 0
     const s = { t, v, a }
     const at = this.attempt
     this.now = s
@@ -40,10 +43,16 @@ export class Tracker {
       if (turning) this.#begin(s)
       else {
         if (at && !at.done) this.#after(at, s)
-        if (!at || at.done) this.rest = this.rest === null ? v : this.rest + (v - this.rest) * 0.02
+        if (!at || at.done) this.#settle(v, gap)
       }
     } else this.#crank(at, s)
     this.#steady(t)
+  }
+
+  // Nothing is learned while charging, or the alternator's voltage would pass for rest and a later try never end.
+  #settle(v, gap) {
+    if (v > FULL) this.rest ??= FULL
+    else this.rest = this.rest === null ? v : this.rest + (v - this.rest) * (1 - Math.exp(-gap / SETTLING))
   }
 
   #begin(s) {

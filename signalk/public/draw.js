@@ -1,5 +1,5 @@
 // Draws one picture of the moment, at any size, in color or in pure black and white for e-ink.
-import { INRUSH } from './attempt.js'
+import { INRUSH, RELEASED } from './attempt.js'
 
 const WINDOW = 0.7 // cranking fills this share of the graph; what follows widens into the rest
 const FILLING = 0.5 // seconds: before this the window is still filling
@@ -86,7 +86,7 @@ export function draw(g, w, h, f, tracker, settings, ink = false) {
   const scale = timeScale(at, x0, x1)
 
   box(0, 0, w, h, '#fff')
-  box(x0, ya(-60), barEnd, ya(aLow), goal)
+  box(x0, ya(RELEASED), barEnd, ya(aLow), goal)
   box(x0, yv(vTop), barEnd, yv(goalVoltage), goal)
   const past = scale.inWindow(INRUSH)
   box(past, yv(alertVoltage), barEnd, yv(warnVoltage), alertFill)
