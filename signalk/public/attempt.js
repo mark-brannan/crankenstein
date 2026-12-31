@@ -9,6 +9,7 @@ const DROP = 1 // V below rest: the starter is turning, when there is no current
 const RECOVERED = 0.6 // V below rest: it no longer is, when there is no current
 const SETTLE = 0.2 // seconds recovered in a row, longer than one compression
 const FULL = 13 // V: a 12 V lead battery rests no higher; above it, something is charging it
+const FLOAT = 13.6 // V: a charger may hold the battery here before a try; anything higher may be the alternator, just stopped
 const SETTLING = 0.5 // seconds, the time constant of the resting voltage's average as it rises
 const SINKING = 30 // seconds, the same as it falls: slow, or a crank seen once a second would pull it down
 const LIFT = 0.7 // V above a try's lowest, held level: released, however far under rest the battery settles
@@ -67,7 +68,7 @@ export class Tracker {
     if (old) this.previous = old.running ? null : old
     const lead = this.recent.filter((q) => q.t >= s.t - LEAD)
     // The highest, since the sample right before is often sagging already.
-    const before = Math.max(...[...this.recent, ...this.lastThree].map((q) => q.v))
+    const before = Math.min(FLOAT, Math.max(...[...this.recent, ...this.lastThree].map((q) => q.v)))
     const start = s.t
     this.recent = [s]
     this.attempt = {

@@ -187,3 +187,21 @@ test('one slow sample under a limit is enough for the word, and a short dip is n
   const dip = feed((t) => (t >= 10 && t < 10.03 ? 9.5 : t >= 9 && t < 12 ? 10.8 : 12.7), { until: 20, amps })
   assert.equal(dip.attempts[0].level, 0)
 })
+
+for (const current of [true, false]) {
+  for (const every of [0.01, 1]) {
+    for (const [name, volts] of [
+      ['a second after the engine stops', (t) => 14.2 - Math.max(0, t - 9) * 0.55],
+      ['on a 14.4 V charger', () => 14.4]
+    ]) {
+      test(`a start that catches ${name} is running, ${current ? 'with current' : 'voltage alone'}, every ${every} s`, () => {
+        const starter = new Starter()
+        starter.press(10, true)
+        const at = (t) => (t < 10 ? [5, volts(t)] : starter.at(t))
+        const { attempts } = feed((t) => at(t)[1], { until: 20, every, amps: current ? (t) => at(t)[0] : undefined })
+        assert.equal(attempts.length, 1)
+        assert.equal(attempts[0].running, true)
+      })
+    }
+  }
+}
