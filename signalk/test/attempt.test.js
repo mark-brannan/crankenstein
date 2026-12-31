@@ -205,3 +205,22 @@ for (const current of [true, false]) {
     }
   }
 }
+
+for (const every of [0.01, 0.05]) {
+  test(`from voltage alone every ${every} s, a crank whose voltage runs smooth is one attempt to its end`, () => {
+    const cranking = (t) => 11 - 4.1 * Math.exp(-(t - 10) / 0.09) + 0.05 * Math.cos((2 * Math.PI * t) / 0.2)
+    const { attempts } = feed((t) => (t >= 10 && t < 18 ? cranking(t) : 12.7), { until: 25, every })
+    assert.equal(attempts.length, 1)
+    assert.ok(Math.abs(attempts[0].end - 8) < 0.3, `cranking ended at ${attempts[0].end}`)
+  })
+}
+
+test('from voltage alone, neither a brief bump nor a heavy load leaves an attempt open for good', () => {
+  const bump = feed((t) => (t < 10 ? 12.9 : t < 10.3 ? 10 : 12.2), { until: 60 })
+  const load = feed((t) => 12.7 - 1.2 * Math.min(1, Math.max(0, t - 10) / 5), { until: 60 })
+  for (const { attempts } of [bump, load]) {
+    assert.equal(attempts.length, 1)
+    assert.notEqual(attempts[0].end, null)
+    assert.equal(attempts[0].running, false)
+  }
+})

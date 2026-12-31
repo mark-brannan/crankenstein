@@ -24,8 +24,9 @@ export class Pairer {
   }
 
   #current(current) {
-    // One from a later reading says nothing of the voltage held, so that goes out with what was known before.
-    if (this.held && current.stamp > this.held.stamp + WAIT) this.#send()
+    // The voltage held goes with the current stamped nearest to it, which may be the one before.
+    const off = (c) => Math.abs(c.stamp - this.held.stamp)
+    if (this.held && this.current && off(this.current) < off(current)) this.#send()
     this.current = current
     if (this.held && current.stamp >= this.held.stamp) this.#send()
   }

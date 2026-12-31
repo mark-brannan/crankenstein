@@ -56,3 +56,13 @@ test('voltages faster than the current keep their order and lose none', (t) => {
   t.mock.timers.tick(50)
   assert.deepEqual(out.map(([ms]) => ms), [10, 20, 30])
 })
+
+test('a current stamped a little before its voltage is still its own, not the next reading\'s', () => {
+  const { out, pair } = pairer()
+  for (let k = 0; k < 4; k++) {
+    pair.take(delta('a', k ? -100 * k : 0, 1000 + 20 * k))
+    pair.take(delta('v', 12 - k, 1005 + 20 * k))
+  }
+  pair.take(delta('a', -400, 1080))
+  assert.deepEqual(out.map(([, v, a]) => [v, a]), [[12, 0], [11, -100], [10, -200], [9, -300]])
+})

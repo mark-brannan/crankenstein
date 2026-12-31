@@ -12,9 +12,11 @@ const FULL = 13 // V: a 12 V lead battery rests no higher; above it, something i
 const FLOAT = 13.6 // V: a charger may hold the battery here before a try; anything higher may be the alternator, just stopped
 const SETTLING = 0.5 // seconds, the time constant of the resting voltage's average as it rises
 const SINKING = 30 // seconds, the same as it falls: slow, or a crank seen once a second would pull it down
-const LIFT = 0.7 // V above a try's lowest, held level: released, however far under rest the battery settles
+const FADED = 0.5 // seconds: the inrush is over, and what is lowest from here on is the crank's own
+const LIFT = 0.7 // V above that lowest, held level: released, however far under rest the battery settles
 const LEVEL = 0.15 // V the held voltage may move by
 const LEVEL_HOLD = 1 // seconds held, in three samples at least
+const LONGEST = 30 // seconds level at any voltage: longer than a starter may run, so it is a load, not a crank
 const CHARGING = 0.3 // V above rest: the alternator is at work, so the engine runs
 const CHARGE_HOLD = 0.3 // seconds of charging in a row
 const TRIP = 0.05 // seconds in a row under a limit before the word shows
@@ -81,7 +83,9 @@ export class Tracker {
       level: 0, // 1 alert, 2 warn; only rises
       under: [null, null], // since when it has been under each limit
       clear: null, // since when the starter has looked released
-      lifted: null, // since when it has been LIFT above the lowest
+      trough: Infinity, // the lowest once the inrush has faded
+      lifted: null, // since when it has been LIFT above that
+      flat: { since: 0, low: Infinity, high: -Infinity, count: 0 }, // the stretch within LEVEL up to now
       charging: null,
       end: null, // when cranking ended
       running: false,
@@ -104,19 +108,22 @@ export class Tracker {
     at.clear = clear ? (at.clear ?? t) : null
     // Current is a plain witness; voltage has to stay up, or one compression would end the attempt.
     if (at.clear !== null && t - at.clear >= (s.a === null ? SETTLE : 0.03) - 1e-6) at.end = at.clear
-    else if (s.a === null && this.#level(at, s, t)) {
-      at.end = at.lifted
-      this.rest = Math.min(at.rest, s.v)
+    else if (s.a === null) {
+      at.end = this.#level(at, s, t)
+      if (at.end !== null) this.rest = Math.min(at.rest, s.v)
     }
   }
 
   // From voltage alone, a battery that settles far under its earlier rest is told from cranking by holding still.
-  #level(at, s, t) {
-    at.lifted = at.lowest !== null && s.v > at.lowest + LIFT ? (at.lifted ?? t) : null
-    if (at.lifted === null || t - at.lifted < LEVEL_HOLD - 1e-6) return false
-    const from = Math.max(at.lifted, Math.min(t - LEVEL_HOLD, at.samples.at(-3).t))
-    const held = at.samples.filter((q) => q.t >= from - 1e-6).map((q) => q.v)
-    return held.length >= 3 && Math.max(...held) - Math.min(...held) <= LEVEL
+  // Returns when cranking ended, or null while it may be going on.
+  #level(at, { v }, t) {
+    if (t > FADED) at.trough = Math.min(at.trough, v)
+    at.lifted = v > at.trough + LIFT ? (at.lifted ?? t) : null
+    const flat = { ...at.flat, low: Math.min(at.flat.low, v), high: Math.max(at.flat.high, v), count: at.flat.count + 1 }
+    at.flat = flat.high - flat.low <= LEVEL ? flat : { since: t, low: v, high: v, count: 1 }
+    if (at.flat.count < 3) return null
+    if (at.lifted !== null && t - Math.max(at.lifted, at.flat.since) >= LEVEL_HOLD - 1e-6) return at.lifted
+    return t - at.flat.since >= LONGEST ? at.flat.since : null
   }
 
   #after(at, s) {
