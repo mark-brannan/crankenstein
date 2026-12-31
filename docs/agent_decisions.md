@@ -21,3 +21,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261231t074125z
 - conflict-sweep runs on every branch, the shared workflow's current snippet, not the siblings' main-only copy Undo: edit .github/workflows ([#2](https://github.com/mark-brannan/crankenstein/pull/2))
+
+### 20261231t135636z
+- The resting voltage is not learned above 13 V, as a 12 V lead battery rests no higher Undo: change FULL in signalk/public/attempt.js ([#3](https://github.com/mark-brannan/crankenstein/pull/3#discussion_r5109641171)) ([#3](https://github.com/mark-brannan/crankenstein/pull/3))
