@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Crankenstein">
+<title>Crankenstein</title>
+<rect width="32" height="32" rx="6" fill="#0a3fae"/>
+<path d="M1 18H5V23H1Z" fill="#cbd3dc"/><path d="M27 18H31V23H27Z" fill="#ffc21a"/>
+<path d="M4 6H28V25L23.5 30H8.5L4 25Z" fill="#3dcf6a"/>
+<path d="M3 5Q3 2 6 2H26Q29 2 29 5V8L23 9.5L21 12L18.5 9.8L15.5 12L12.5 9.8L8.6 14L7 9H3Z" fill="#10182b"/>
+<path d="M28 4Q29.8 5.2 31.2 3.2Q31.2 6.4 28 7.4Z" fill="#10182b"/>
+<path d="M3 9H7L8.6 13.4L12.5 9.6L15.5 11.8L18.5 9.6L21 11.6L23 9.2L26 8L29 7.5" fill="none" stroke="#ffc21a" stroke-width="1.6" stroke-linejoin="miter"/>
+<path d="M6 16H15V19A4.5 4.5 0 0 1 6 19ZM17 16H26V19A4.5 4.5 0 0 1 17 19Z" fill="#fff"/>
+<circle cx="12" cy="19" r="3" fill="#e3221c"/><circle cx="23" cy="19" r="3" fill="#10204f"/>
+<path d="M5 14H27V16H5Z" fill="#17653a"/>
+<path d="M6 27.5H7.4L8.4 25L9.4 26.4L10.6 27.2L12.6 25.2L14.8 27.2L16.4 25.4L18.6 27.2L20 25.6L21.4 28.4L22.8 27.8H25.4" fill="none" stroke="#10182b" stroke-width="1.4" stroke-linejoin="miter" stroke-miterlimit="6"/>
+</svg>
