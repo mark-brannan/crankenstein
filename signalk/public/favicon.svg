@@ -4,8 +4,8 @@
 <path d="M1 18H5V23H1Z" fill="#cbd3dc"/><path d="M27 18H31V23H27Z" fill="#ffc21a"/>
 <path d="M4 6H28V25L23.5 30H8.5L4 25Z" fill="#3dcf6a"/>
 <path d="M3 5Q3 2 6 2H26Q29 2 29 5V8L23 9.5L21 12L18.5 9.8L15.5 12L12.5 9.8L8.6 14L7 9H3Z" fill="#10182b"/>
-<path d="M28.5 3.5Q29.5 6 31 6.6L28 8Z" fill="#10182b"/>
-<path d="M3 9H7L8.6 13.4L12.5 9.6L15.5 11.8L18.5 9.6L21 11.6L23 9.2L26 8L31 7.2" fill="none" stroke="#ffc21a" stroke-width="1.6" stroke-linejoin="miter"/>
+<path d="M28.5 4.6Q29.6 6 30.8 4.6L30 7.2L28 8Z" fill="#10182b"/>
+<path d="M3 9H7L8.6 13.4L12.5 9.6L15.5 11.8L18.5 9.6L21 11.6L23 9.2L26 8L28.6 7.6Q30.6 7.2 31 4.6" fill="none" stroke="#ffc21a" stroke-width="1.6" stroke-linejoin="miter"/>
 <path d="M6 16H15V19A4.5 4.5 0 0 1 6 19ZM17 16H26V19A4.5 4.5 0 0 1 17 19Z" fill="#fff"/>
 <circle cx="12" cy="19" r="3" fill="#e3221c"/><circle cx="23" cy="19" r="3" fill="#10204f"/>
 <path d="M5 14H27V16H5Z" fill="#17653a"/>
