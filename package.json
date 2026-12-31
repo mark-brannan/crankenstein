@@ -28,6 +28,7 @@
   "license": "AGPL-3.0",
   "scripts": {
     "test": "npm test --workspaces",
-    "play": "node dev/play.js"
+    "play": "node dev/play.js",
+    "site": "node dev/build-site.js"
   }
 }

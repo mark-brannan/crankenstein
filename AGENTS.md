@@ -15,6 +15,8 @@ npm workspace:
 
 `npm test` runs the tests. `npm run play` opens a throwaway Signal K server and a
 page with a "Hold to crank" button; it never touches a real server's settings.
+`npm run site` builds the same page to run with no server, in `site-dist/`;
+`pages.yml` publishes it from main.
 CI runs the tests and the shared checks from
 [mark-brannan/.github](https://github.com/mark-brannan/.github). A pull request
 is titled `area: summary`.

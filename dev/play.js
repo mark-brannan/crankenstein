@@ -12,7 +12,8 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { readRecording, rowAt } from './recording.js'
 import { Starter } from './starter.js'
-import { madeUpStarts, usualRange } from './usual.js'
+import { runButtons } from './buttons.js'
+import { playPage } from './play-page.js'
 
 const { values: options } = parseArgs({
   options: {
@@ -24,7 +25,6 @@ const { values: options } = parseArgs({
 const port = Number(options.port)
 const serverPort = port + 1
 const rate = Number(options.rate)
-const BATTERY = 'electrical.batteries.starter'
 
 const recording = options.recording ? readRecording(readFileSync(options.recording, 'utf8'), rate) : null
 
@@ -83,7 +83,6 @@ console.log(`Starting the Signal K server${checkout ? '' : '; the first run down
 const socket = await connect()
 const starter = new Starter()
 let replay = null
-let queue = [] // presses and releases to come: [when, action]
 
 function reading(t) {
   if (replay !== null) {
@@ -94,43 +93,17 @@ function reading(t) {
   return starter.at(t)
 }
 
-// Timers here run late by a millisecond or so; counting from the start keeps the rate true.
-const began = seconds()
-let sent = 0
-setInterval(() => {
-  const t = seconds()
-  while (queue.length && queue[0][0] <= t) queue.shift()[1](t)
-  if ((t - began) * rate < sent) return
-  sent = Math.floor((t - began) * rate) + 1
-  const [a, v] = reading(t)
-  socket.send(JSON.stringify({
-    context: 'vessels.self',
-    updates: [{
-      timestamp: new Date().toISOString(),
-      values: [
-        { path: `${BATTERY}.current`, value: Math.round(a * 10) / 10 },
-        { path: `${BATTERY}.voltage`, value: Math.round(v * 1000) / 1000 }
-      ]
-    }]
-  }))
-}, 1)
-
 const actions = {
-  press: () => starter.press(seconds(), false),
-  catch: () => starter.press(seconds(), true),
-  release: () => starter.release(seconds()),
-  replay: () => (replay = recording ? seconds() : null),
-  three: () => {
-    const t = seconds()
-    const press = (catches) => (now) => starter.press(now, catches)
-    const release = (now) => starter.release(now)
-    queue = [[t, press(false)], [t + 2.5, release], [t + 5, press(false)], [t + 8.5, release], [t + 11, press(true)], [t + 16, release]]
-  }
+  ...runButtons(starter, reading, rate, (delta) => socket.send(delta)),
+  replay: () => (replay = recording ? seconds() : null)
 }
 
-const page = readFileSync(new URL('play.html', import.meta.url), 'utf8')
-  .replace('{{live}}', `http://127.0.0.1:${serverPort}/signalk-crankenstein/?panels&delay#${JSON.stringify(usualRange(madeUpStarts()))}`)
-  .replace('{{replay}}', recording ? '' : 'hidden')
+const page = playPage({
+  live: `http://127.0.0.1:${serverPort}/signalk-crankenstein/`,
+  send: "(name) => fetch(name, { method: 'POST' })",
+  query: 'panels&delay',
+  recording: recording !== null
+})
 createServer((req, res) => {
   const name = req.url.slice(1)
   if (req.method === 'POST' && Object.hasOwn(actions, name)) {

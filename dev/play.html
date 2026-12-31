@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Crankenstein: play</title>
+<title>Crankenstein: hold to crank</title>
 <style>
   body { margin: 0; font: 14px/1.5 system-ui, sans-serif; }
   form { max-width: 1000px; margin: 12px auto 0; padding: 0 12px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
@@ -16,10 +16,11 @@
   <button type="button" data-do="replay" {{replay}}>Replay the recording</button>
   <label><input type="checkbox" id="catches"> engine catches</label>
 </form>
-<p>Gray: the usual range of 40 made-up diesel starts. Every number here is invented; the inrush, about 1,000 A, is a guess.</p>
+<p>No boat or battery is behind this page: a made-up starter motor drives it, and every number is invented. <a href="https://github.com/mark-brannan/crankenstein">Crankenstein</a> draws the same page from a real start battery.</p>
+<p>Gray: the usual range of 40 made-up diesel starts. The inrush, about 1,000 A, is a guess.</p>
 <iframe src="{{live}}" title="The live page"></iframe>
 <script>
-  const send = (name) => fetch(name, { method: 'POST' })
+  const send = {{send}}
   const hold = document.getElementById('hold')
   const press = () => send(document.getElementById('catches').checked ? 'catch' : 'press')
   const release = () => send('release')

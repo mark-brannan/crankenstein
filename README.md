@@ -25,7 +25,10 @@ yet, and nothing is published.
 
 ## Try it
 
-Needs Node 22 and no boat:
+In a browser, with nothing to install:
+<https://mark-brannan.github.io/crankenstein/>. Its numbers are made up.
+
+Through a real Signal K server, with Node 22 and no boat:
 
 ```sh
 npm run play
