@@ -12,7 +12,8 @@
     "signalk-node-server-plugin"
   ],
   "signalk": {
-    "displayName": "Crankenstein"
+    "displayName": "Crankenstein",
+    "appIcon": "./icon.svg"
   },
   "license": "AGPL-3.0"
 }
