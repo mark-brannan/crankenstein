@@ -30,3 +30,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261231t171245z
 - The live-page spec also records two things the page already did: the bars' place and which way each graph moves Undo: delete the last two bullets of specs/live-page.md ([#4](https://github.com/mark-brannan/crankenstein/pull/4))
+
+### 20261231t171251z
+- The requested spec starts a specs/ folder, with a one-line pointer in AGENTS.md Undo: move specs/live-page.md and drop the AGENTS.md pointer ([#4](https://github.com/mark-brannan/crankenstein/pull/4))
