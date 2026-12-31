@@ -111,3 +111,79 @@ for (const hz of [100, 1]) {
     assert.equal(tracker.attempt, null)
   })
 }
+
+// Plays volts(seconds) and amps(seconds) through a tracker, one sample every `every` seconds from `from`.
+function feed(volts, { until, every = 0.01, from = 0, amps = () => null } = {}) {
+  const tracker = new Tracker()
+  const attempts = new Set()
+  for (let k = 0; from + k * every < until; k++) {
+    const t = from + k * every
+    tracker.sample(t, volts(t), amps(t))
+    if (tracker.attempt) attempts.add(tracker.attempt)
+  }
+  return { tracker, attempts: [...attempts] }
+}
+
+// A 3 s try at 10 s that does not catch.
+function failedTry() {
+  const starter = new Starter()
+  starter.press(10)
+  let released = false
+  return (t) => {
+    if (t >= 13 && !released) {
+      starter.release(13)
+      released = true
+    }
+    return t < 10 ? [-5, 12.7] : starter.at(t)
+  }
+}
+
+for (const current of [true, false]) {
+  for (const every of [0.01, 1]) {
+    test(`on a 13.5 V charger a failed try is not running, ${current ? 'with current' : 'voltage alone'}, every ${every} s`, () => {
+      const crank = failedTry()
+      const volts = (t) => (t >= 10 && t < 13 ? crank(t)[1] : 13.5)
+      const amps = current ? (t) => (t >= 10 && t < 13 ? crank(t)[0] : 5) : undefined
+      const { attempts } = feed(volts, { until: 25, every, amps })
+      assert.equal(attempts.length, 1)
+      assert.equal(attempts[0].running, false)
+    })
+  }
+}
+
+for (const every of [1.5, 1, 0.5, 0.2, 0.1]) {
+  test(`from voltage alone every ${every} s, a failed try is found and not running, wherever the samples fall`, () => {
+    for (let offset = 0; offset < every; offset += every / 10) {
+      const crank = failedTry()
+      const { attempts } = feed((t) => crank(t)[1], { until: 25, every, from: offset })
+      assert.equal(attempts.length, 1, `offset ${offset}`)
+      assert.equal(attempts[0].running, false, `offset ${offset}`)
+      assert.notEqual(attempts[0].end, null, `offset ${offset}`)
+    }
+  })
+}
+
+for (const every of [0.01, 1]) {
+  test(`from voltage alone every ${every} s, a try ends though the battery settles well under its earlier rest`, () => {
+    const cranking = (t) => (t >= 10 && t < 13) || (t >= 65 && t < 68)
+    const volts = (t) => (cranking(t) ? 10.4 + 0.6 * Math.cos((2 * Math.PI * t) / 0.23) : t < 10 ? 12.9 : 12.2)
+    const { tracker, attempts } = feed(volts, { until: 80, every })
+    assert.equal(attempts.length, 2)
+    assert.ok(Math.abs(attempts[0].end - 3) <= every + 0.3, `cranking ended at ${attempts[0].end}`)
+    assert.equal(tracker.previous, attempts[0])
+    assert.notEqual(attempts[1].end, null)
+  })
+}
+
+test('a long crank from voltage alone stays one attempt', () => {
+  const { seen } = play({ crank: 15, current: false })
+  assert.equal(seen.attempts.size, 1)
+})
+
+test('one slow sample under a limit is enough for the word, and a short dip is not', () => {
+  const amps = (t) => (t >= 9 && t < 12 ? -250 : -5)
+  const slow = feed((t) => (t >= 9 && t < 12 ? 9.5 : 12.7), { until: 20, every: 1.5, amps })
+  assert.equal(slow.attempts[0].level, 1)
+  const dip = feed((t) => (t >= 10 && t < 10.03 ? 9.5 : t >= 9 && t < 12 ? 10.8 : 12.7), { until: 20, amps })
+  assert.equal(dip.attempts[0].level, 0)
+})

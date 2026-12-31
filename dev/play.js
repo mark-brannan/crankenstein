@@ -1,7 +1,7 @@
 // Plays starts through a throwaway Signal K server, so the live page can be tried with no boat.
 //   node dev/play.js                      a "Hold to crank" page, on made-up numbers
 //   node dev/play.js --recording x.csv    adds a button that replays a recording
-// A recording has a header row, then microseconds, millivolts and tenths of an amp (discharge negative).
+// recording.js says what a recording looks like.
 // SIGNALK_SERVER names a server checkout; without it, npx fetches the published one.
 import { spawn } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { readRecording, rowAt } from './recording.js'
 import { Starter } from './starter.js'
 import { madeUpStarts, usualRange } from './usual.js'
 
@@ -25,18 +26,7 @@ const serverPort = port + 1
 const rate = Number(options.rate)
 const BATTERY = 'electrical.batteries.starter'
 
-function readRecording(file) {
-  const bins = new Map()
-  for (const row of readFileSync(file, 'utf8').trim().split('\n').slice(1)) {
-    const [us, mv, da] = row.split(',').map(Number)
-    const k = Math.floor((us / 1e6) * rate)
-    const bin = bins.get(k) ?? { n: 0, a: 0, v: 0 }
-    bins.set(k, { n: bin.n + 1, a: bin.a + da / 10, v: bin.v + mv / 1000 })
-  }
-  const first = Math.min(...bins.keys())
-  return [...bins].map(([k, { n, a, v }]) => [(k - first) / rate, a / n, v / n])
-}
-const recording = options.recording ? readRecording(options.recording) : null
+const recording = options.recording ? readRecording(readFileSync(options.recording, 'utf8'), rate) : null
 
 // The throwaway server: its own folder and no login, so loopback.js keeps its ports on this computer.
 const home = mkdtempSync(join(tmpdir(), 'crankenstein-'))
@@ -97,7 +87,7 @@ let queue = [] // presses and releases to come: [when, action]
 
 function reading(t) {
   if (replay !== null) {
-    const row = recording[Math.floor((t - replay) * rate)]
+    const row = rowAt(recording, t - replay)
     if (row) return [row[1], row[2]]
     replay = null
   }
