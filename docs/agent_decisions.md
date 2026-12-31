@@ -12,3 +12,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261231t072342z
 - crankenstein queue PR carries no secret-scan workflow Undo: add a secret-scan caller workflow ([#2](https://github.com/mark-brannan/crankenstein/pull/2))
+
+### 20261231t074113z
+- PR titles are area: summary, since the repo has no release-please Undo: edit .github/workflows ([#2](https://github.com/mark-brannan/crankenstein/pull/2))
