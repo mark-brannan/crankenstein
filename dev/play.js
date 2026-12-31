@@ -11,6 +11,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { Starter } from './starter.js'
+import { madeUpStarts, usualRange } from './usual.js'
 
 const { values: options } = parseArgs({
   options: {
@@ -138,7 +139,7 @@ const actions = {
 }
 
 const page = readFileSync(new URL('play.html', import.meta.url), 'utf8')
-  .replace('{{live}}', `http://127.0.0.1:${serverPort}/signalk-crankenstein/?panels&delay`)
+  .replace('{{live}}', `http://127.0.0.1:${serverPort}/signalk-crankenstein/?panels&delay#${JSON.stringify(usualRange(madeUpStarts()))}`)
   .replace('{{replay}}', recording ? '' : 'hidden')
 createServer((req, res) => {
   const name = req.url.slice(1)

@@ -1,8 +1,10 @@
-// A made-up starter motor and battery: [amps, volts] at any time. Every number here is invented.
+// A made-up starter motor on a small diesel, and its battery: [amps, volts] at any time.
+// Every number is invented. The inrush, about 1,000 A at its peak, is a guess: more than a car's, and slower to fade.
 const REST = [-5, 12.7]
 
 export class Starter {
-  constructor() {
+  constructor({ inrush = 1100, turning = 280, period = 0.2, phase = 0, ohms = 0.005 } = {}) {
+    Object.assign(this, { inrush, turning, period, phase, ohms })
     this.pressed = null
     this.released = null
     this.catches = false
@@ -33,11 +35,11 @@ export class Starter {
 
   #cranking(t) {
     if (this.catches && t > 1.8) return this.#running(t - 1.8)
-    const inrush = 480 * Math.exp(-t / 0.07)
-    const turning = 220 + 55 * Math.cos((2 * Math.PI * t) / 0.15)
-    const amps = (inrush + turning) * Math.min(1, t / 0.012)
+    const still = Math.exp(-t / 0.09) // 1 before the motor moves, 0 once it is up to speed
+    const turning = this.turning + 130 * Math.cos((2 * Math.PI * t) / this.period + this.phase)
+    const amps = (this.inrush * still + turning * (1 - still)) * Math.min(1, t / 0.012)
     const sag = 0.25 * t + 0.2 * Math.min(this.tired, 10)
-    return [-Math.max(5, amps), REST[1] - 0.0058 * amps - sag * Math.min(1, t / 0.05)]
+    return [-Math.max(5, amps), REST[1] - this.ohms * amps - sag * Math.min(1, t / 0.05)]
   }
 
   #running(t) {

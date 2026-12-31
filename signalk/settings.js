@@ -20,7 +20,7 @@ export const schema = {
     goalVoltage: number('Goal voltage, V', 12),
     alertVoltage: number('Alert below, V', 10, `A guess. Counts from ${INRUSH} s into a start, after the inrush.`),
     warnVoltage: number('Warn below, V', 9, `A guess. Counts from ${INRUSH} s into a start, after the inrush.`),
-    fullScaleCurrent: number('Top of the current graph, A', 800)
+    fullScaleCurrent: number('Top of the current graph, A', 1200)
   }
 }
 

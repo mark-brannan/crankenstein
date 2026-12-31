@@ -1,4 +1,6 @@
 // The live page: Signal K deltas in, one picture per screen refresh out.
+// #[[seconds, low amps, high amps, low volts, high volts], ...] draws a usual range behind the start. Nothing
+// records starts yet, so only dev/play.js passes one, and it is made up.
 // ?panels adds the e-ink previews; ?delay reports how long a delta takes to reach the screen.
 import { Tracker } from './attempt.js'
 import { draw, toInk } from './draw.js'
@@ -13,6 +15,7 @@ const settings = await fetch('/signalk/v1/api/crankenstein/settings').then((r) =
   note.textContent = e.message
   throw e
 })
+const usual = location.hash ? JSON.parse(decodeURIComponent(location.hash.slice(1))) : null
 const tracker = new Tracker(settings)
 
 let waiting = [] // when each delta not yet drawn was stamped
@@ -31,7 +34,7 @@ function paint() {
   }
   const g = canvas.getContext('2d')
   g.setTransform(d, 0, 0, d, 0, 0)
-  draw(g, w, h, w < 500 ? 12 : 14, tracker, settings)
+  draw(g, w, h, w < 500 ? 12 : 14, tracker, settings, { usual })
 }
 
 let asked = false
@@ -121,7 +124,7 @@ if (query.has('panels')) {
     setInterval(() => {
       panel.getContext('2d').drawImage(next, 0, 0)
       const g = next.getContext('2d', { willReadFrequently: true })
-      draw(g, w, h, f, tracker, settings, true)
+      draw(g, w, h, f, tracker, settings, { ink: true })
       toInk(g, w, h)
     }, every * 1000)
   }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Tracker } from '../public/attempt.js'
 import { Starter } from '../../dev/starter.js'
+import { madeUpStarts, usualRange } from '../../dev/usual.js'
 
 // Plays a made-up start through the tracker at 100 samples a second.
 function play({ crank = 2, catches = false, current = true, tries = 1, rest = 2, tail = 7 } = {}) {
@@ -60,6 +61,13 @@ test('the voltage number stands still for half a second at least', () => {
   const { seen } = play({ crank: 11 })
   const times = seen.numbers.map((q) => q.t)
   for (let i = 1; i < times.length; i++) assert.ok(times[i] - times[i - 1] >= 0.499, `${times[i - 1]} then ${times[i]}`)
+})
+
+test('the usual range is low before high, with the made-up inrush near 1,000 A', () => {
+  const range = usualRange(madeUpStarts())
+  for (const [t, aLow, aHigh, vLow, vHigh] of range) assert.ok(aLow <= aHigh && vLow <= vHigh, `at ${t} s`)
+  const peak = Math.min(...range.map((row) => row[1]))
+  assert.ok(peak < -900 && peak > -1150, `peak ${peak} A`)
 })
 
 test('late and repeated samples are ignored', () => {

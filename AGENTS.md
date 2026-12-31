@@ -9,7 +9,8 @@ npm workspace:
   published. `public/` is the live page; it runs in the browser as it is, with
   no build step.
 - `dev/`: tools for trying it with no boat. `starter.js` is a made-up starter
-  motor, used by the tests too.
+  motor on a small diesel, used by the tests too; `usual.js` makes the gray
+  "usual range" from forty of its starts.
 
 `npm test` runs the tests. `npm run play` opens a throwaway Signal K server and a
 page with a "Hold to crank" button; it never touches a real server's settings.

@@ -31,7 +31,7 @@ function timeScale(at, x0, x1) {
   return { x, inWindow, xEnd, wide }
 }
 
-export function draw(g, w, h, f, tracker, settings, ink = false) {
+export function draw(g, w, h, f, tracker, settings, { ink = false, usual = null } = {}) {
   const { attempt: at, previous, now, shown } = tracker
   const { goalVoltage, alertVoltage, warnVoltage, fullScaleCurrent } = settings
   const C = ink ? INK : COLOR
@@ -42,7 +42,7 @@ export function draw(g, w, h, f, tracker, settings, ink = false) {
   const big = Math.round(f * (small ? 1.5 : 2.1))
   const head = Math.round(big * 1.35)
   const pad = small ? 3 : f
-  const x0 = small ? 4 : Math.round(f * 4.2)
+  const x0 = small ? 4 : Math.round(f * 4.8)
   const barW = Math.round(Math.max(f * 2, w * 0.07))
   const barX = w - barW - (small ? 3 : Math.round(f * 0.5))
   const barEnd = barX + barW
@@ -119,6 +119,17 @@ export function draw(g, w, h, f, tracker, settings, ink = false) {
     g.clip()
     body()
     g.restore()
+  }
+  if (usual && !ink) {
+    clipped(scale.wide, () => {
+      for (const [low, high, y] of [[1, 2, ya], [3, 4, yv]]) {
+        g.beginPath()
+        for (const row of usual) g.lineTo(scale.inWindow(row[0]), y(row[low]))
+        for (const row of usual.toReversed()) g.lineTo(scale.inWindow(row[0]), y(row[high]))
+        g.fillStyle = 'rgba(110,110,110,.28)'
+        g.fill()
+      }
+    })
   }
   if (previous) {
     clipped(scale.wide, () => {
