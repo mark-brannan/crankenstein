@@ -27,6 +27,8 @@ jobs:
     permissions:
       pull-requests: read
     uses: mark-brannan/.github/.github/workflows/pr-title.yml@main
+    with:
+      conventional: false
 
   ci-gate:
     needs: [nonempty, pr-title]
