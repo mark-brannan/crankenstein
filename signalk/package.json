@@ -8,8 +8,13 @@
     "directory": "signalk"
   },
   "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  },
   "keywords": [
-    "signalk-node-server-plugin"
+    "signalk-node-server-plugin",
+    "signalk-webapp"
   ],
   "signalk": {
     "displayName": "Crankenstein",

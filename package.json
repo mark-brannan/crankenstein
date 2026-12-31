@@ -25,5 +25,9 @@
   "workspaces": [
     "signalk"
   ],
-  "license": "AGPL-3.0"
+  "license": "AGPL-3.0",
+  "scripts": {
+    "test": "npm test --workspaces",
+    "play": "node dev/play.js"
+  }
 }
