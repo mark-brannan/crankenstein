@@ -15,3 +15,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261231t074113z
 - PR titles are area: summary, since the repo has no release-please Undo: edit .github/workflows ([#2](https://github.com/mark-brannan/crankenstein/pull/2))
+
+### 20261231t074118z
+- No tests, coverage, prose-budget or release-please jobs until crankenstein has code Undo: edit .github/workflows ([#2](https://github.com/mark-brannan/crankenstein/pull/2))
