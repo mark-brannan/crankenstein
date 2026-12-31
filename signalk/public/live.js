@@ -1,9 +1,11 @@
 // The live page: Signal K deltas in, one picture per screen refresh out.
 // #[[seconds, low amps, high amps, low volts, high volts], ...] draws a usual range behind the start. Nothing
 // records starts yet, so only dev/play.js passes one, and it is made up.
-// ?panels adds the e-ink previews; ?delay reports how long a delta takes to reach the screen.
+// ?panels adds the e-ink previews; ?delay reports how long a delta takes to reach the screen,
+// true only when the sender and the browser share a clock.
 import { Tracker } from './attempt.js'
 import { draw, toInk } from './draw.js'
+import { Pairer } from './pair.js'
 
 const query = new URLSearchParams(location.search)
 const canvas = document.getElementById('main')
@@ -60,22 +62,11 @@ function refresh() {
   })
 }
 
-let latestCurrent = null
-function take(delta) {
-  for (const { timestamp, values } of delta.updates ?? []) {
-    if (!values) continue
-    const stamp = timestamp ? Date.parse(timestamp) : Date.now()
-    const current = values.find((q) => q.path === settings.currentPath)
-    if (current) latestCurrent = { value: current.value, stamp }
-    const voltage = values.find((q) => q.path === settings.voltagePath)
-    if (typeof voltage?.value !== 'number') continue
-    // A current that stopped arriving must not pass for one that holds still.
-    const fresh = latestCurrent && Math.abs(stamp - latestCurrent.stamp) < 2000
-    tracker.sample(stamp / 1000, voltage.value, fresh ? latestCurrent.value : null)
-    if (query.has('delay')) waiting.push(stamp)
-    refresh()
-  }
-}
+const pairer = new Pairer(settings, (stamp, volts, amps) => {
+  tracker.sample(stamp / 1000, volts, amps)
+  if (query.has('delay')) waiting.push(stamp)
+  refresh()
+})
 
 function connect() {
   const socket = new WebSocket(`${location.origin.replace(/^http/, 'ws')}/signalk/v1/stream?subscribe=none`)
@@ -84,7 +75,7 @@ function connect() {
     const paths = [settings.voltagePath, settings.currentPath].filter(Boolean)
     socket.send(JSON.stringify({ context: 'vessels.self', subscribe: paths.map((path) => ({ path, policy: 'instant' })) }))
   }
-  socket.onmessage = (e) => take(JSON.parse(e.data))
+  socket.onmessage = (e) => pairer.take(JSON.parse(e.data))
   socket.onclose = () => {
     note.textContent = 'Lost the Signal K server; trying again.'
     setTimeout(connect, 1000)
