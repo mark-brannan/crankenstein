@@ -37,7 +37,7 @@ function readRecording(file) {
 }
 const recording = options.recording ? readRecording(options.recording) : null
 
-// The throwaway server: its own folder, no login, reachable from this computer only through the page.
+// The throwaway server: its own folder and no login, so loopback.js keeps its ports on this computer.
 const home = mkdtempSync(join(tmpdir(), 'crankenstein-'))
 const write = (name, data) => writeFileSync(join(home, name), JSON.stringify(data))
 mkdirSync(join(home, 'node_modules'))
@@ -51,7 +51,12 @@ write('plugin-config-data/signalk-crankenstein.json', { enabled: true, configura
 const checkout = process.env.SIGNALK_SERVER
 const [command, args] = checkout ? [process.execPath, [join(checkout, 'bin/signalk-server')]] : ['npx', ['-y', 'signalk-server']]
 const server = spawn(command, [...args, '-c', home], {
-  env: { ...process.env, PORT: String(serverPort), SIGNALK_NODE_CONFIG_DIR: home },
+  env: {
+    ...process.env,
+    PORT: String(serverPort),
+    SIGNALK_NODE_CONFIG_DIR: home,
+    NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --import ${new URL('loopback.js', import.meta.url)}`
+  },
   stdio: ['ignore', 'pipe', 'pipe']
 })
 let log = ''
@@ -72,7 +77,7 @@ server.on('exit', (code) => {
 async function connect() {
   for (let i = 0; i < 240; i++) {
     const open = await new Promise((done) => {
-      const socket = new WebSocket(`ws://localhost:${serverPort}/signalk/v1/stream?subscribe=none`)
+      const socket = new WebSocket(`ws://127.0.0.1:${serverPort}/signalk/v1/stream?subscribe=none`)
       socket.onopen = () => done(socket)
       socket.onerror = () => done(null)
     })
@@ -133,7 +138,7 @@ const actions = {
 }
 
 const page = readFileSync(new URL('play.html', import.meta.url), 'utf8')
-  .replace('{{live}}', `http://localhost:${serverPort}/signalk-crankenstein/?panels&delay`)
+  .replace('{{live}}', `http://127.0.0.1:${serverPort}/signalk-crankenstein/?panels&delay`)
   .replace('{{replay}}', recording ? '' : 'hidden')
 createServer((req, res) => {
   const name = req.url.slice(1)
@@ -143,4 +148,4 @@ createServer((req, res) => {
   }
   if (req.url !== '/') return res.writeHead(404).end()
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(page)
-}).listen(port, 'localhost', () => console.log(`Play: http://localhost:${port}/`))
+}).listen(port, '127.0.0.1', () => console.log(`Play: http://localhost:${port}/`))
