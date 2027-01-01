@@ -20,5 +20,5 @@ page with a "Hold to crank" button; it never touches a real server's settings.
 CI runs the tests and the shared checks from
 [mark-brannan/.github](https://github.com/mark-brannan/.github). A pull request
 is titled `type(area): summary`, which release-please reads: merging its release
-pull request tags `signalk-crankenstein`. Publishing to npm is off until the
+pull request tags `signalk-crankenstein-vX.Y.Z`. Publishing to npm is off until the
 repository variable `NPM_PUBLISH` is `true` (see `publish.yml`).
