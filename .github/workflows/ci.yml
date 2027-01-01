@@ -30,7 +30,14 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - run: npm test
+      - run: npm ci
+      - run: npm run coverage
+      # On main too: main's report at a PR's merge base is what the total's delta is measured against.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/cobertura-coverage.xml
+          retention-days: 90
 
   # The title is the squash commit's subject.
   pr-title:
@@ -53,6 +60,16 @@ jobs:
       contents: read
       pull-requests: write
     uses: mark-brannan/.github/.github/workflows/duplication.yml@main
+
+  coverage:
+    needs: test
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+    uses: mark-brannan/.github/.github/workflows/coverage.yml@main
+    with:
+      report: cobertura-coverage.xml
 
   ci-gate:
     needs: [nonempty, pr-title, test]
