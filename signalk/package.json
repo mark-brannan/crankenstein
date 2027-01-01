@@ -9,6 +9,11 @@
   },
   "type": "module",
   "main": "index.js",
+  "files": [
+    "index.js",
+    "settings.js",
+    "public"
+  ],
   "scripts": {
     "test": "node --test"
   },

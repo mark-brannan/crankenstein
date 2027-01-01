@@ -1,0 +1,52 @@
+name: Release
+
+# A merge to main updates a standing "chore: release" pull request; merging that
+# pull request tags the release. The mechanism is shared:
+# mark-brannan/.github/.github/workflows/release-please.yml.
+#
+# One release-please package: the Signal K plugin in signalk/ (tags
+# signalk-crankenstein-vX.Y.Z). The root workspace and core/ are not published.
+#
+# Publishing is off until the repository variable NPM_PUBLISH is `true`: see
+# publish.yml.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  # Without the release app's secrets the shared job fails at its token step, so
+  # skip it until either is set. One set and not the other still fails there.
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      set: ${{ steps.check.outputs.set }}
+    steps:
+      - id: check
+        env:
+          SET: ${{ secrets.RELEASE_PLEASE_APP_CLIENT_ID != '' || secrets.RELEASE_PLEASE_APP_PRIVATE_KEY != '' }}
+        run: |
+          echo "set=$SET" >> "$GITHUB_OUTPUT"
+          if [ "$SET" != true ]; then
+            echo "::notice::release-please skipped: the release app's secrets are not set on this repository"
+          fi
+
+  release:
+    needs: app
+    if: needs.app.outputs.set == 'true'
+    # The shared job asks for exactly these three.
+    permissions:
+      contents: write # create the tag and the GitHub Release
+      pull-requests: write # open and update the release pull request
+      actions: write # dispatch publish.yml on a release
+    uses: mark-brannan/.github/.github/workflows/release-please.yml@main
+    with:
+      publish-path: signalk # the only package release-please releases
+      publish: ${{ vars.NPM_PUBLISH == 'true' }}
+    secrets:
+      RELEASE_PLEASE_APP_CLIENT_ID: ${{ secrets.RELEASE_PLEASE_APP_CLIENT_ID }}
+      RELEASE_PLEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_PLEASE_APP_PRIVATE_KEY }}
