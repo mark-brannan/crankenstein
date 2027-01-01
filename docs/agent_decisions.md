@@ -36,3 +36,6 @@ heading is the UTC stamp, so `agent_decisions.md#<stamp>` links one entry.
 
 ### 20261231t225919z
 - coverage counts dev/ along with signalk/ and core/; c8 pinned at 12.0.0 as portolani ([#7](https://github.com/mark-brannan/crankenstein/pull/7))
+
+### 20270101t065746z
+- Release files: npm publishing is switched by the repository variable NPM_PUBLISH; release-please is skipped while neither app secret is set; the plugin package lists its files and carries a copy of LICENSE. Undo: revert the PR's commit ([#8](https://github.com/mark-brannan/crankenstein/pull/8))
