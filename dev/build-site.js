@@ -26,7 +26,11 @@ export function buildSite(out) {
 
   writeFileSync(join(out, 'index.html'), playPage({
     live: 'signalk/public/',
-    send: "(name) => document.querySelector('iframe').contentWindow.postMessage(name, location.origin)"
+    // A button pressed while the live page is still loading waits for it.
+    send: `((frame) => {
+    const loaded = new Promise((done) => { frame.onload = done })
+    return (name) => loaded.then(() => frame.contentWindow.postMessage(name, location.origin))
+  })(document.querySelector('iframe'))`
   }))
 }
 
