@@ -18,7 +18,7 @@ Node 22 or newer. `npm run play` opens a throwaway Signal K server and a page wi
 - Branch from latest `main`. One logical change per pull request.
 - `core/` imports nothing from Signal K.
 - Decisions about how it looks and behaves are in [specs/](specs/).
-- Title the pull request `type(area): summary`, for example `fix(signalk): read a start from a slow source`. It becomes the commit subject, and the release notes are built from it: `feat`, `fix` and `perf` are listed.
+- Title the pull request `type(area): summary`, for example `fix(signalk): read a start from a slow source`. It becomes the commit subject, and the release notes are built from it: `feat`, `fix` and `perf` changes under `signalk/` are listed.
 
 ## Bugs
 

@@ -5,8 +5,9 @@ name: Publish
 # and core/ is not published.
 #
 # Off until the repository variable NPM_PUBLISH is `true`. Before setting it,
-# once, by hand: publish 0.0.0 from signalk/ (CI cannot create a new package
-# name), then on npmjs.com add the trusted publisher: GitHub Actions, repository
+# and before merging the 0.0.1 release pull request, once, by hand: publish
+# 0.0.0 from signalk/ (CI cannot create a new package name), then on npmjs.com
+# add the trusted publisher: GitHub Actions, repository
 # mark-brannan/crankenstein, workflow file `publish.yml`, allow `npm publish`.
 #
 # Dispatched by release-please.yml on a release (--ref <tag>). No `push: tags`
