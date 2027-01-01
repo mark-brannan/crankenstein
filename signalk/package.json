@@ -9,6 +9,12 @@
   },
   "type": "module",
   "main": "index.js",
+  "files": [
+    "index.js",
+    "settings.js",
+    "public",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "test": "node --test"
   },

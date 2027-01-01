@@ -1,6 +1,6 @@
 # signalk-crankenstein
 
-The Signal K server plugin. See the [repo README](../README.md).
+The Signal K server plugin. See the [repo README](https://github.com/mark-brannan/crankenstein#readme).
 
 It serves one page so far, `/signalk-crankenstein/`, which draws a start while it
 happens. It reads the start battery's voltage and, where there is one, its

@@ -39,13 +39,11 @@ jobs:
           path: coverage/cobertura-coverage.xml
           retention-days: 90
 
-  # The title is the squash commit's subject.
+  # The title is the squash commit's subject, which release-please reads.
   pr-title:
     permissions:
       pull-requests: read
     uses: mark-brannan/.github/.github/workflows/pr-title.yml@main
-    with:
-      conventional: false
 
   # Measurements, posted as pull request comments. They never block, so they
   # stay out of ci-gate's needs.

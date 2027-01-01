@@ -1,0 +1,56 @@
+name: Publish
+
+# Publishes the Signal K plugin (signalk-crankenstein, in signalk/) to npm by
+# OIDC trusted publishing: no npm token is stored. The root workspace is private
+# and core/ is not published.
+#
+# Off until the repository variable NPM_PUBLISH is `true`. Before setting it,
+# and before merging the 0.0.1 release pull request, once, by hand: publish
+# 0.0.0 from signalk/ (CI cannot create a new package name), then on npmjs.com
+# add the trusted publisher: GitHub Actions, repository
+# mark-brannan/crankenstein, workflow file `publish.yml`, allow `npm publish`.
+#
+# Dispatched by release-please.yml on a release (--ref <tag>). No `push: tags`
+# trigger, so a tag alone cannot start a second, racing publish.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # mints the OIDC token
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The switch, and only a real tag: a branch named like a version does not publish.
+    if: vars.NPM_PUBLISH == 'true' && github.ref_type == 'tag'
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - run: npm install -g npm@11 # Node 22 ships npm 10; trusted publishing needs >= 11.5.1
+
+      - name: Refuse to publish a tag that disagrees with signalk/package.json
+        run: |
+          case "$GITHUB_REF_NAME" in
+            signalk-crankenstein-v*) ;;
+            *) echo "tag $GITHUB_REF_NAME is not a signalk-crankenstein release" >&2; exit 1 ;;
+          esac
+          PKG=$(node -p "require('./signalk/package.json').version")
+          if [ "${GITHUB_REF_NAME#signalk-crankenstein-v}" != "$PKG" ]; then
+            echo "tag $GITHUB_REF_NAME does not match signalk/package.json version $PKG" >&2
+            exit 1
+          fi
+
+      - run: npm ci --ignore-scripts
+      - run: npm test
+
+      # No NODE_AUTH_TOKEN: authentication is the OIDC identity.
+      - run: npm publish -w signalk
