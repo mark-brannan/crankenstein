@@ -48,7 +48,7 @@ jobs:
             exit 1
           fi
 
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm test
 
       # No NODE_AUTH_TOKEN: authentication is the OIDC identity.
